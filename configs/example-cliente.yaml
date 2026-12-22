@@ -1,0 +1,63 @@
+# Exemplo de outro cliente: uma oficina de bicicletas inventada.
+#
+# Serve para mostrar que trocar de cliente é só apontar TENANT_CONFIG para outro
+# arquivo. Para criar o seu, copie este YAML e a pasta example-cliente/.
+
+id: pedal-livre
+nome: Oficina Pedal Livre
+fuso_horario: America/Recife
+
+cerebro: example-cliente/brain.md
+
+handoff:
+  contato: "+55 00 90000-0001"
+  # Tempo sem resposta da equipe até o bot voltar a atender a pessoa, na próxima
+  # mensagem dela. Ex.: 30m, 12h, 48h. Zero ou ausente: só volta por /resume.
+  voltar_ao_bot_apos: 12h
+
+max_caracteres_resposta: 600
+historico_max_mensagens: 12
+
+mensagens:
+  handoff: "Um mecânico da oficina vai continuar esta conversa por aqui."
+  aviso_mock: "(Informação de demonstração, sem valor real.)"
+
+ritmo:
+  atraso_min: 3s
+  atraso_max: 9s
+  digitacao_por_caractere: 45ms
+  digitacao_max: 10s
+  max_mensagens_por_minuto: 4
+
+fontes:
+  - nome: tabela_de_servicos
+    descricao: "Serviços da oficina, com valor e prazo estimado de cada um."
+    tipo: mock
+    resposta:
+      aviso: "MOCK: tabela inventada"
+      servicos:
+        - { nome: "Revisão básica", valor: "R$ 90,00", prazo: "1 dia útil" }
+        - { nome: "Revisão completa", valor: "R$ 180,00", prazo: "3 dias úteis" }
+        - { nome: "Troca de câmara de ar", valor: "R$ 35,00", prazo: "na hora" }
+
+  - nome: situacao_do_conserto
+    descricao: "Situação de um conserto pelo número da ordem de serviço."
+    tipo: mock
+    parametros:
+      - nome: ordem
+        descricao: "Número da ordem de serviço informado pelo cliente."
+        obrigatorio: true
+    url: https://exemplo.invalid/api/ordens/{ordem}
+    resposta:
+      aviso: "MOCK: situação inventada"
+      situacao: "aguardando peça"
+      previsao: "2 dias úteis"
+
+  - nome: manual_da_oficina
+    descricao: "Informações da oficina: local, atendimento, garantia e coleta de bicicleta."
+    tipo: arquivo
+    arquivo: example-cliente/conhecimento.md
+    parametros:
+      - nome: consulta
+        descricao: "Palavras sobre o que se quer saber, como 'garantia' ou 'coleta'."
+        obrigatorio: true

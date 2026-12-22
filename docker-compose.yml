@@ -1,0 +1,36 @@
+services:
+  wpp-go:
+    build: .
+    image: wpp-go:latest
+    # Precisa existir: "make run" cria um, ou copie o .env.example e preencha.
+    env_file: .env
+    environment:
+      # Valem sobre o .env. Dentro do contêiner a API escuta em todas as
+      # interfaces; quem limita o acesso é a publicação da porta, abaixo.
+      HTTP_ADDR: 0.0.0.0:8080
+      DATA_DIR: /data
+    ports:
+      # Só no próprio host. Para acesso de fora, use um túnel SSH ou um proxy
+      # com TLS.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - dados:/data
+      # A pasta inteira, para uma edição do brain.md no host valer na hora.
+      - ./configs:/app/configs:ro
+    restart: unless-stopped
+    # Maior que os 20s que o serviço leva, no máximo, para encerrar.
+    stop_grace_period: 30s
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp # arquivos temporários do SQLite
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  dados:

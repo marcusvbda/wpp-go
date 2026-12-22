@@ -1,0 +1,72 @@
+# Configuração técnica do cliente Divercity Park.
+#
+# Aqui fica só o que é técnico. COMO atender (tom, o que responder, quando chamar
+# uma pessoa) está em divercity/brain.md, que é texto livre.
+#
+# Procure por "TROCAR:" para achar o que ainda é dado de exemplo.
+# Caminhos relativos partem da pasta deste arquivo.
+
+id: divercity
+nome: Divercity Park
+fuso_horario: America/Sao_Paulo # TROCAR: confirme o fuso da unidade
+
+cerebro: divercity/brain.md
+
+handoff:
+  # TROCAR: telefone ou identificação de quem assume as conversas (vai no webhook).
+  contato: "+55 00 00000-0000"
+  # Tempo sem resposta da equipe até o bot voltar a atender a pessoa, na próxima
+  # mensagem dela. Ex.: 30m, 12h, 48h. Zero ou ausente: só volta por /resume.
+  voltar_ao_bot_apos: 12h
+
+max_caracteres_resposta: 900
+historico_max_mensagens: 20
+
+# Textos fixos, usados mesmo quando o modelo não está disponível.
+mensagens:
+  handoff: "Vou passar o seu atendimento para uma pessoa da nossa equipe, que responde por aqui assim que possível."
+  aviso_mock: "(Atenção: estes são dados de exemplo e ainda não valem como informação oficial.)"
+
+# Ritmo humano dos envios, para reduzir o risco de bloqueio do número.
+ritmo:
+  atraso_min: 0s
+  atraso_max: 1s
+  digitacao_por_caractere: 10ms
+  digitacao_max: 2s
+  max_mensagens_por_minuto: 6
+
+# Consultas que o agente pode fazer.
+#
+# Para ligar a API de verdade numa fonte "mock": confira a "url" e mude só o
+# "tipo" para "http". Campos opcionais do tipo http:
+#   caminho: dados.itens            # trecho do JSON devolvido
+#   timeout: 5s
+#   cabecalho_auth: Authorization   # cabeçalho que leva o token
+#   token_env: DIVERCITY_API_TOKEN  # variável de ambiente com o valor do cabeçalho
+fontes:
+  - nome: consultar_precos
+    descricao: "Preços atuais, em reais, dos passaportes (criança e acompanhante) e do salão de festas, para dia de semana (weekdayPrice) e fim de semana (weekendPrice)."
+    tipo: http
+    url: https://divercitypark.com.br/api/v1/content/prices?perPage=100
+    caminho: data
+    cabecalho_auth: Authorization
+    token_env: DIVERCITY_API_TOKEN
+    timeout: 5s
+
+  - nome: consultar_horarios
+    descricao: "Horários de funcionamento do parque. opening e close são a hora de abrir e de fechar (0 a 24)."
+    tipo: http
+    url: https://divercitypark.com.br/api/v1/content/hours?perPage=100
+    caminho: data
+    cabecalho_auth: Authorization
+    token_env: DIVERCITY_API_TOKEN
+    timeout: 5s
+
+  - nome: consultar_info
+    descricao: "Informações oficiais do parque: endereço e localização, link de ingresso, regras, festas e aniversários, o que levar e contato."
+    tipo: arquivo
+    arquivo: divercity/conhecimento.md
+    parametros:
+      - nome: consulta
+        descricao: "Palavras sobre o que se quer saber, como 'endereço' ou 'festa de aniversário'."
+        obrigatorio: true

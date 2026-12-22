@@ -1,0 +1,29 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Dados locais: sessão e banco
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Binários
+bin/
+*.test
+
+# Cobertura
+*.out
+*.cover
+*.coverprofile
+coverage.*
+
+# Editores e sistema operacional
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
